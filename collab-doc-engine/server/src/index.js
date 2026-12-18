@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
+const path = require('path');
+const fs = require('fs');
 const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -48,6 +50,18 @@ app.use(express.json({ limit: '10mb' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentRoutes);
 app.get('/health', (_, res) => res.json({ status: 'ok', timestamp: Date.now() }));
+
+// Serve the built React client on the same origin (single-port Render deployment)
+const clientBuild = path.join(__dirname, '..', 'client-build');
+if (fs.existsSync(clientBuild)) {
+  app.use(express.static(clientBuild));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/socket.io') || req.path === '/health') {
+      return next();
+    }
+    res.sendFile(path.join(clientBuild, 'index.html'));
+  });
+}
 
 // Socket.IO
 registerCollabHandlers(io);

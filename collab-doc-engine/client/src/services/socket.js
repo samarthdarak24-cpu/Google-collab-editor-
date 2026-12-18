@@ -9,8 +9,7 @@ export function getSocket(token) {
     socket = null;
   }
   if (!socket) {
-    const host = window.location.hostname;
-    socket = io(`http://${host}:5000`, {
+    socket = io({
       auth: { token },
       autoConnect: false,
       reconnection: true,
